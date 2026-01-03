@@ -1,0 +1,211 @@
+{% extends 'supply_chain/base.html' %}
+
+{% block title %}{{ project.title }} · SCM{% endblock %}
+
+{% block page_heading %}{{ project.title }}{% endblock %}
+{% block page_subheading %}Project details, contractor requirements and bids.{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn-outline-secondary btn-sm" href="{% url 'supply_chain:project_list' %}">&larr; Back to projects</a>
+{% endblock %}
+
+{% block content %}
+  <div class="row g-3">
+    <section class="col-12 col-lg-4" aria-label="Project summary">
+      <div class="card">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start gap-2">
+            <div>
+              <h2 class="h6 text-secondary mb-1">Status</h2>
+              {% include 'supply_chain/partials/status_badge.html' with status=project.status label=project.get_status_display %}
+            </div>
+            <div class="text-end">
+              <h2 class="h6 text-secondary mb-1">Budget</h2>
+              <div class="fw-semibold">£{{ project.budget_gbp|floatformat:0 }}</div>
+            </div>
+          </div>
+
+          <hr>
+
+          <dl class="row mb-0">
+            <dt class="col-5 text-secondary">Council</dt>
+            <dd class="col-7 mb-2">
+              <a href="{% url 'supply_chain:council_detail' project.council.slug %}">{{ project.council.name }}</a>
+            </dd>
+
+            <dt class="col-5 text-secondary">Location</dt>
+            <dd class="col-7 mb-2">{{ project.location }}</dd>
+
+            <dt class="col-5 text-secondary">Created</dt>
+            <dd class="col-7 mb-2">{{ project.created_at|date:"j M Y" }}</dd>
+
+            <dt class="col-5 text-secondary">Timeline</dt>
+            <dd class="col-7 mb-0">
+              {% if project.start_date %}{{ project.start_date|date:"j M Y" }}{% else %}<span class="text-secondary">TBC</span>{% endif %}
+              &ndash;
+              {% if project.end_date %}{{ project.end_date|date:"j M Y" }}{% else %}<span class="text-secondary">TBC</span>{% endif %}
+            </dd>
+          </dl>
+        </div>
+      </div>
+
+      <div class="card mt-3">
+        <div class="card-header bg-white">
+          <h2 class="h6 mb-0">Management company</h2>
+        </div>
+        <div class="card-body">
+          {% if project.management_company_required %}
+            <p class="mb-2">This project requires an overall management company.</p>
+          {% else %}
+            <p class="mb-2 text-secondary">No management company required.</p>
+          {% endif %}
+
+          {% if project.selected_management_company %}
+            <div class="alert alert-success mb-0" role="alert">
+              Selected: <strong>{{ project.selected_management_company.name }}</strong>
+            </div>
+          {% else %}
+            <div class="text-secondary">No management company selected yet.</div>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+
+    <section class="col-12 col-lg-8" aria-label="Project description and requirements">
+      <div class="card">
+        <div class="card-header bg-white">
+          <h2 class="h6 mb-0">Description</h2>
+        </div>
+        <div class="card-body">
+          <p class="mb-0">{{ project.description }}</p>
+        </div>
+      </div>
+
+      <div class="card mt-3">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+          <h2 class="h6 mb-0">Required contractors</h2>
+          <span class="badge text-bg-light">{{ requirements|length }} roles</span>
+        </div>
+        <div class="card-body">
+          {% if requirements %}
+            <div class="table-responsive">
+              <table class="table align-middle">
+                <thead>
+                  <tr>
+                    <th scope="col">Service</th>
+                    <th scope="col">Quantity</th>
+                    <th scope="col">Notes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for req in requirements %}
+                    <tr>
+                      <td class="fw-semibold">{{ req.service_type.name }}</td>
+                      <td>{{ req.contractors_needed }}</td>
+                      <td class="text-secondary">{{ req.notes|default:"—" }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <p class="text-secondary mb-0">No service requirements recorded yet. Add them via the Admin panel.</p>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="mt-4" aria-label="Project bids">
+    <div class="d-flex justify-content-between align-items-center">
+      <h2 class="h5 mb-0">Bids</h2>
+      <a class="btn btn-sm btn-outline-dark" href="/admin/supply_chain/bid/?project__id__exact={{ project.id }}" target="_blank" rel="noopener">View in admin</a>
+    </div>
+
+    <div class="row g-3 mt-1">
+      <div class="col-12 col-lg-8">
+        <div class="card h-100">
+          <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <h3 class="h6 mb-0">Service bids</h3>
+            <span class="badge text-bg-light">{{ service_bids|length }}</span>
+          </div>
+          <div class="card-body">
+            {% if service_bids %}
+              <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                  <thead>
+                    <tr>
+                      <th scope="col">Role</th>
+                      <th scope="col">Contractor</th>
+                      <th scope="col" class="text-end">Amount</th>
+                      <th scope="col">Status</th>
+                      <th scope="col">Submitted</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for bid in service_bids %}
+                      <tr>
+                        <td>{{ bid.service_type.name }}</td>
+                        <td>
+                          {% if bid.contractor %}
+                            <a href="{% url 'supply_chain:contractor_detail' bid.contractor.pk %}">{{ bid.contractor.name }}</a>
+                          {% else %}
+                            <span class="text-secondary">—</span>
+                          {% endif %}
+                          {% if bid.message %}
+                            <div class="small text-secondary">{{ bid.message|truncatechars:90 }}</div>
+                          {% endif %}
+                        </td>
+                        <td class="text-end">£{{ bid.amount_gbp|floatformat:0 }}</td>
+                        <td>
+                          {% include 'supply_chain/partials/status_badge.html' with status=bid.status label=bid.get_status_display %}
+                        </td>
+                        <td class="text-secondary">{{ bid.submitted_at|date:"j M Y" }}</td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            {% else %}
+              <p class="text-secondary mb-0">No service bids yet.</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-4">
+        <div class="card h-100">
+          <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <h3 class="h6 mb-0">Management bids</h3>
+            <span class="badge text-bg-light">{{ management_bids|length }}</span>
+          </div>
+          <div class="card-body">
+            {% if management_bids %}
+              <ul class="list-group list-group-flush">
+                {% for bid in management_bids %}
+                  <li class="list-group-item">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                      <div>
+                        <div class="fw-semibold">{{ bid.management_company.name }}</div>
+                        <div class="small text-secondary">£{{ bid.amount_gbp|floatformat:0 }}</div>
+                        {% if bid.message %}
+                          <div class="small text-secondary">{{ bid.message|truncatechars:120 }}</div>
+                        {% endif %}
+                      </div>
+                      <div class="text-end">
+                        {% include 'supply_chain/partials/status_badge.html' with status=bid.status label=bid.get_status_display %}
+                        <div class="small text-secondary mt-1">{{ bid.submitted_at|date:"j M" }}</div>
+                      </div>
+                    </div>
+                  </li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <p class="text-secondary mb-0">No management bids yet.</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}
