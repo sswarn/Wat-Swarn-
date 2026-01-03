@@ -1,0 +1,30 @@
+{% extends "rolesys/council/base.html" %}
+{% block title %}New Project{% endblock %}
+{% block content %}
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+      <h2 class="mb-1">Create Project</h2>
+      <div class="text-muted">Projects start as <span class="fw-semibold">PENDING</span> until you accept them.</div>
+    </div>
+    <a class="btn btn-outline-secondary pill" href="{% url 'rolesys:council_projects' %}"><i class="bi bi-arrow-left me-2"></i> Back</a>
+  </div>
+
+  <div class="card card-soft">
+    <div class="card-body">
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+          {{ form.title.label_tag }}
+          {{ form.title }}
+          {% for e in form.title.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="mb-3">
+          {{ form.description.label_tag }}
+          {{ form.description }}
+          {% for e in form.description.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+        </div>
+        <button class="btn btn-primary pill" type="submit"><i class="bi bi-save me-2"></i> Create</button>
+      </form>
+    </div>
+  </div>
+{% endblock %}
