@@ -1,0 +1,195 @@
+<section id="ai">
+	<h1 class="page-title">Summary and Reflection on Artificial Intelligence (AI) Usage</h1>
+    <p class="top_message">
+		<span class="answer_required">Please edit the HTML documents directly with your answers - making use of correct HTML markup</span>
+	</p>
+
+    <p>
+        <span class="answer_required">
+            Below is a list of the main AI prompts I used while creating this portfolio, along with a short summary of what the AI suggested and a reflection on how helpful it was for my understanding.
+        </span>
+    </p>
+
+    <p>
+        <span class="answer_required">
+            This list focuses on the prompts that had the biggest impact on the portfolio (for example: structure, content explanations, and code corrections), rather than every small prompt.
+        </span>
+    </p>
+
+    <p>
+        <span class="answer_required">
+            Each card includes the prompt, a summary of the AI response, and my reflection on how useful it was. Dates are included based on when I asked the prompt (or close to the related Git commits).
+        </span>
+    </p>
+
+    <p>
+        <span class="answer_required">
+            I committed regularly to Git so the dates can be reasonably verified, even if the commit date is not always an exact match to the prompt date.
+        </span>
+    </p>
+
+    <p>
+        <span class="answer_required">
+            These reflections were written throughout the project, not only at the end, so they reflect what I learned at the time.
+        </span>
+    </p>
+
+<!-- Card for AI Prompt 3 (HTML content writing) -->
+
+	<div class="card">
+        <div class="card-header">
+            <p>Prompt:
+                <span class="answer_required" style="color: #f1f5f9;">
+                    Fill in the missing answers for my HTML section: explain how HTML works, give an example HTML snippet, explain why HTML is important, and list common HTML elements using an unordered list.
+                </span>
+            </p>
+            <p>Date: 27-12-2025</p>
+        </div>
+        <div class="card-body">
+            <p>
+                <span class="answer_required">
+                    <strong>AI response summary:</strong> The AI explained that HTML uses tags/elements to structure content, provided a basic valid HTML document example (doctype, html, head, body, h1, p), described why HTML matters for structuring web pages, and listed common tags like headings, paragraphs, links, images, and lists.
+                </span>
+            </p>
+            <p>
+                <span class="answer_required">
+                    <strong>Reflection:</strong> This was useful because it helped me turn my rough understanding into clear wording and correct markup. The example snippet also reminded me which structural tags are required for a complete document. I still checked the output to make sure it matched what we learned in class and that the code was valid.
+                </span>
+            </p>
+        </div>
+    </div>
+
+<!-- Card for AI Prompt 4 (Fixing HTML validation issues) -->
+
+	<div class="card">
+        <div class="card-header">
+            <p>Prompt:
+                <span class="answer_required" style="color: #f1f5f9;">
+                    My HTML cards are not validating properly. Can you spot any mistakes (like extra quotes in class attributes) and fix the markup without changing the design?
+                </span>
+            </p>
+            <p>Date: 27-12-2025</p>
+        </div>
+        <div class="card-body">
+            <p>
+                <span class="answer_required">
+                    <strong>AI response summary:</strong> The AI identified a syntax issue in the card div (an extra quote in <code>class="card"</code>) and corrected it so the HTML is valid. It also kept the structure consistent while only changing what was necessary.
+                </span>
+            </p>
+            <p>
+                <span class="answer_required">
+                    <strong>Reflection:</strong> This helped because I sometimes miss small syntax errors when I’m focused on content. Seeing the corrected version made me more careful about checking quotes and validating HTML, especially when copying and pasting repeated sections.
+                </span>
+            </p>
+        </div>
+    </div>
+
+<!-- Card for Blank AI Prompt (replaced with a real prompt example) -->
+
+	<div class="card">
+        <div class="card-header">
+            <p>Prompt:
+                <span class="answer_required" style="color: #f1f5f9;">
+                    Write a short, clear explanation of what HTML is that would make sense to someone new to web development, using simple language.
+                </span>
+            </p>
+            <p>Date: 25-09-2025</p>
+        </div>
+        <div class="card-body">
+            <p>
+                <span class="answer_required">
+                    <strong>AI response summary:</strong> The AI explained HTML as the standard markup language used to structure content on web pages, describing it as the “skeleton” of a website and giving examples like headings, paragraphs, and links.
+                </span>
+            </p>
+            <p>
+                <span class="answer_required">
+                    <strong>Reflection:</strong> This was helpful for improving my wording. I understood the idea already, but the AI helped me phrase it in a more straightforward way that fits a portfolio. I learned to avoid overly technical language when writing for beginners.
+                </span>
+            </p>
+        </div>
+    </div>
+
+<!-- Card for AI Prompt 1 -->
+
+    <div class="card">
+  		<div class="card-header">
+            <p>Prompt:
+                <span class="answer_required" style="color: #f1f5f9;">
+                    (PROVIDED EXAMPLE) Optimise the css file so that the styles cascasde properly
+                </span>
+            </p>
+            <p>Date: 26-09-2025</p>
+  		</div>
+        <div class="card-body">
+            <p>
+                <span class="answer_required">The original style sheet didn't cascade the style optimally. Codepilot was used to make a suggestion and refactor the CSS. As an example:</span>
+            </p>
+            <pre>
+/* Original CSS */
+#html .card {
+  background-color:#ebfffc ;
+  border-radius: 4px;
+  border: 1px solid #dbdbdb;
+  color: #363636;
+  font-size: 1rem;
+  margin-bottom: 1.5rem;
+  position: relative;
+}
+/* Shared card styles */
+.card {
+    border-radius: 4px;
+    border: 1px solid #dbdbdb;
+    color: #363636;
+    font-size: 1rem;
+    margin-bottom: 1.5rem;
+    position: relative;
+}
+/* Refactored CSS suggested by AI */
+#html .card { background-color: #ebfffc; }
+            </pre>
+            <p>
+                <span class="answer_required">The refactor also introduced "composes: page-title;" which is a conceptual way to show reuse.</span>
+            </p>
+            <pre>
+.page-title {
+    font-family: "Montserrat", sans-serif;
+    font-weight: 700;
+    border-bottom: #222525 2px solid;
+    font-size: 2.5em;
+    color: #333;
+    margin-bottom: -0.3em;
+}
+
+#html > h1 { composes: page-title; }
+            </pre>
+        </div>
+    </div>
+
+<!-- Card for AI Prompt 2 -->
+
+    <div class="card">
+  		<div class="card-header">
+            <p>Prompt:
+                <span class="answer_required" style="color: #f1f5f9;">
+                    (PROVIDED EXAMPLE) why does vscode say composes css(unknownProperties)
+                </span>
+            </p>
+            <p>Date: 26-09-2025</p>
+  		</div>
+        <div class="card-body">
+            <p>
+                <span class="answer_required">AI includes compose in the css suggestion - on further examination, it appears that "composes" is not a standard CSS property, which is why VSCode flags it as unknown. AI suggested
+                new CSS syntax and just add the class attribute to the HTML. The new css flags a warning as empty style rule is left. This
+                is being kept should the need arise for future use.</span>
+            </p>
+            <pre>
+#html > h1 { /* page-title styles applied via class */ }
+
+&lt;section id="html"&gt;
+    &lt;h1 class="page-title"&gt;Hypertext Markup Language (HTML)&lt;/h1&gt;
+&lt;/section&gt;
+            </pre>
+        </div>
+    </div>
+
+</section>
