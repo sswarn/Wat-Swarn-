@@ -1,0 +1,89 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>{% block title %}Supply Chain Management{% endblock %}</title>
+
+    <!-- Bootstrap 5 (CDN) -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+      crossorigin="anonymous"
+    >
+
+    <!-- App-specific styling -->
+    <link rel="stylesheet" href="{% static 'supply_chain/styles.css' %}">
+
+    {% block extra_head %}{% endblock %}
+  </head>
+  <body class="bg-body-tertiary">
+    <a class="visually-hidden-focusable" href="#main-content">Skip to content</a>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark" aria-label="Main navigation">
+      <div class="container">
+        <a class="navbar-brand fw-semibold" href="{% url 'supply_chain:dashboard' %}">SCM</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSCM" aria-controls="navbarSCM" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarSCM">
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'supply_chain:dashboard' %}">Dashboard</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'supply_chain:project_list' %}">Projects</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'supply_chain:contractor_list' %}">Contractors</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'supply_chain:council_list' %}">Councils</a>
+            </li>
+          </ul>
+
+          <div class="d-flex gap-2">
+            <a class="btn btn-outline-light btn-sm" href="/admin/" target="_blank" rel="noopener">Admin</a>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <header class="border-bottom bg-white">
+      <div class="container py-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-2">
+          <div>
+            <h1 class="h3 mb-1">{% block page_heading %}Supply Chain Management{% endblock %}</h1>
+            <p class="text-secondary mb-0">{% block page_subheading %}Construction sector project marketplace (councils, contractors, bids).{% endblock %}</p>
+          </div>
+          <div>
+            {% block page_actions %}{% endblock %}
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" class="container py-4">
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="border-top bg-white">
+      <div class="container py-3 d-flex flex-column flex-md-row justify-content-between gap-2">
+        <small class="text-secondary">SCM App (Django) — academic demo project.</small>
+        <small class="text-secondary">Use the Admin panel for data entry &amp; CRUD.</small>
+      </div>
+    </footer>
+
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+      crossorigin="anonymous"
+    ></script>
+
+    {% block extra_js %}{% endblock %}
+  </body>
+</html>
