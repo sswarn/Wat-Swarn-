@@ -1,0 +1,89 @@
+{% extends "rolesys/council/base.html" %}
+{% block title %}Project Bids{% endblock %}
+{% block content %}
+  <div class="d-flex flex-wrap align-items-center justify-content-between mb-4">
+    <div>
+      <h2 class="mb-1">Bids for: {{ project.title }}</h2>
+      <div class="text-muted">
+        Project status: <strong>{{ project.get_status_display }}</strong>
+        {% if winning_bid %}
+          · Winner: <strong>{{ winning_bid.contractor.username }}</strong> (£{{ winning_bid.amount }})
+        {% endif %}
+      </div>
+    </div>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-secondary pill" href="{% url 'rolesys:council_projects' %}">
+        <i class="bi bi-arrow-left me-2"></i> Back to Projects
+      </a>
+      <a class="btn btn-outline-secondary pill" href="{% url 'rolesys:council_bids' %}">
+        <i class="bi bi-list-ul me-2"></i> All Bids
+      </a>
+    </div>
+  </div>
+
+  <div class="alert alert-info card-soft">
+    <div class="small mb-1">
+      <strong>Decision rules:</strong>
+    </div>
+    <ul class="small mb-0">
+      <li>You can only accept bids for projects that are <strong>ACCEPTED</strong>.</li>
+      <li>Only one bid can be accepted per project. Accepting one bid rejects all others.</li>
+    </ul>
+  </div>
+
+  <div class="card card-soft">
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table align-middle table-hover">
+          <thead>
+            <tr>
+              <th>Contractor</th>
+              <th class="text-end">Amount</th>
+              <th>Status</th>
+              <th>Placed</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in bids %}
+              <tr>
+                <td>{{ b.contractor.username }}</td>
+                <td class="text-end">£{{ b.amount }}</td>
+                <td>
+                  {% if b.status == "PENDING" %}
+                    <span class="badge text-bg-secondary">Pending</span>
+                  {% elif b.status == "ACCEPTED" %}
+                    <span class="badge text-bg-success">Accepted / Winner</span>
+                  {% else %}
+                    <span class="badge text-bg-danger">Rejected</span>
+                  {% endif %}
+                </td>
+                <td class="text-muted small">{{ b.created_at|date:"Y-m-d H:i" }}</td>
+                <td class="text-end">
+                  {% if b.status == "PENDING" %}
+                    {% if project.status == "ACCEPTED" %}
+                      <a class="btn btn-sm btn-success pill" href="{% url 'rolesys:council_bid_accept' b.id %}">
+                        <i class="bi bi-check2-circle me-1"></i> Accept
+                      </a>
+                      <a class="btn btn-sm btn-outline-danger pill" href="{% url 'rolesys:council_bid_reject' b.id %}">
+                        <i class="bi bi-x-circle me-1"></i> Reject
+                      </a>
+                    {% else %}
+                      <span class="text-muted small">Accept project first.</span>
+                    {% endif %}
+                  {% elif b.status == "ACCEPTED" %}
+                    <span class="text-muted small">Winner selected.</span>
+                  {% else %}
+                    <span class="text-muted small">No actions.</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5" class="text-muted">No bids yet for this project.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+{% endblock %}
