@@ -1,0 +1,146 @@
+{% extends 'supply_chain/base.html' %}
+
+{% block title %}Projects · SCM{% endblock %}
+{% block page_heading %}Projects{% endblock %}
+{% block page_subheading %}Browse construction projects posted by councils and view required contractor roles.{% endblock %}
+
+{% block content %}
+  <section aria-label="Project search and filters" class="card mb-3">
+    <div class="card-body">
+      <form method="get" class="row g-2 align-items-end">
+        <div class="col-12 col-lg-4">
+          <label class="form-label" for="id_q">Search</label>
+          <input
+            id="id_q"
+            type="search"
+            name="q"
+            value="{{ filters.q }}"
+            class="form-control"
+            placeholder="e.g. Leeds, roundabout, resurfacing"
+          >
+        </div>
+
+        <div class="col-12 col-md-4 col-lg-2">
+          <label class="form-label" for="id_status">Status</label>
+          <select id="id_status" name="status" class="form-select">
+            <option value="">Any</option>
+            {% for value,label in statuses %}
+              <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-12 col-md-4 col-lg-3">
+          <label class="form-label" for="id_council">Council</label>
+          <select id="id_council" name="council" class="form-select">
+            <option value="">Any</option>
+            {% for c in councils %}
+              <option value="{{ c.slug }}" {% if filters.council == c.slug %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-12 col-md-4 col-lg-3">
+          <label class="form-label" for="id_service">Required service</label>
+          <select id="id_service" name="service" class="form-select">
+            <option value="">Any</option>
+            {% for s in services %}
+              <option value="{{ s.slug }}" {% if filters.service == s.slug %}selected{% endif %}>{{ s.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-12 d-flex gap-2">
+          <button type="submit" class="btn btn-primary">Apply filters</button>
+          <a class="btn btn-outline-secondary" href="{% url 'supply_chain:project_list' %}">Reset</a>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section aria-label="Project results">
+    {% if projects %}
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <p class="text-secondary mb-0">
+          Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ page_obj.paginator.count }} projects
+        </p>
+      </div>
+
+      <div class="row g-3">
+        {% for project in projects %}
+          <article class="col-12">
+            <div class="card h-100">
+              <div class="card-body">
+                <div class="d-flex flex-column flex-md-row justify-content-between gap-2">
+                  <div>
+                    <h2 class="h5 mb-1">
+                      <a href="{% url 'supply_chain:project_detail' project.slug %}">{{ project.title }}</a>
+                    </h2>
+                    <p class="text-secondary mb-2">
+                      {{ project.council.name }} · {{ project.location }} · £{{ project.budget_gbp|floatformat:0 }}
+                    </p>
+                  </div>
+                  <div class="text-md-end">
+                    {% include 'supply_chain/partials/status_badge.html' with status=project.status label=project.get_status_display %}
+                    <div class="small text-secondary mt-2">
+                      Posted {{ project.created_at|date:"j M Y" }}
+                    </div>
+                  </div>
+                </div>
+
+                <p class="mb-3">{{ project.description|truncatechars:220 }}</p>
+
+                <div class="d-flex flex-wrap gap-1" aria-label="Required services">
+                  {% for req in project.requirements.all %}
+                    <span class="badge rounded-pill text-bg-secondary">
+                      {{ req.service_type.name }}{% if req.contractors_needed > 1 %} ×{{ req.contractors_needed }}{% endif %}
+                    </span>
+                  {% empty %}
+                    <span class="text-secondary">No service requirements listed yet.</span>
+                  {% endfor %}
+
+                  {% if project.management_company_required %}
+                    <span class="badge rounded-pill text-bg-dark">Project management (mandatory)</span>
+                  {% endif %}
+                </div>
+              </div>
+              <div class="card-footer bg-white d-flex justify-content-between">
+                <a class="btn btn-sm btn-outline-primary" href="{% url 'supply_chain:project_detail' project.slug %}">View details</a>
+                <span class="small text-secondary">{{ project.bid_count }} bid{{ project.bid_count|pluralize }}</span>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+
+      {% if is_paginated %}
+        <nav class="mt-4" aria-label="Project pagination">
+          <ul class="pagination">
+            {% if page_obj.has_previous %}
+              <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ filters.q }}&status={{ filters.status }}&council={{ filters.council }}&service={{ filters.service }}">Previous</a>
+              </li>
+            {% else %}
+              <li class="page-item disabled"><span class="page-link">Previous</span></li>
+            {% endif %}
+
+            <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+
+            {% if page_obj.has_next %}
+              <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ filters.q }}&status={{ filters.status }}&council={{ filters.council }}&service={{ filters.service }}">Next</a>
+              </li>
+            {% else %}
+              <li class="page-item disabled"><span class="page-link">Next</span></li>
+            {% endif %}
+          </ul>
+        </nav>
+      {% endif %}
+
+    {% else %}
+      <div class="alert alert-info" role="alert">
+        No projects match your filters. Try broadening the search or reset.
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}
