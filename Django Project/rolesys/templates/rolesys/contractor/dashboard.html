@@ -1,0 +1,141 @@
+{% extends "rolesys/contractor/base.html" %}
+{% block title %}Contractor Dashboard{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-wrap align-items-center justify-content-between mb-4">
+    <div>
+      <h2 class="mb-1">Dashboard</h2>
+      <div class="text-muted">Browse accepted projects and place bids.</div>
+    </div>
+    <a class="btn btn-primary pill" href="{% url 'rolesys:contractor_projects' %}">
+      <i class="bi bi-list-check me-2"></i> View Projects
+    </a>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-md-6 col-xl-3">
+      <div class="card card-soft p-3">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <div class="text-muted small">Available Projects</div>
+            <div class="fs-3 fw-bold">{{ stats.available_projects }}</div>
+          </div>
+          <i class="bi bi-briefcase fs-2"></i>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-6 col-xl-3">
+      <div class="card card-soft p-3">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <div class="text-muted small">My Bids</div>
+            <div class="fs-3 fw-bold">{{ stats.my_bids }}</div>
+          </div>
+          <i class="bi bi-receipt fs-2"></i>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-6 col-xl-3">
+      <div class="card card-soft p-3">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <div class="text-muted small">Pending</div>
+            <div class="fs-3 fw-bold">{{ stats.my_pending }}</div>
+          </div>
+          <i class="bi bi-hourglass-split fs-2"></i>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-6 col-xl-3">
+      <div class="card card-soft p-3">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <div class="text-muted small">Accepted</div>
+            <div class="fs-3 fw-bold">{{ stats.my_accepted }}</div>
+          </div>
+          <i class="bi bi-check-circle fs-2"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-12 col-xl-7">
+      <div class="card card-soft">
+        <div class="card-body">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <h5 class="mb-0">Available Projects</h5>
+            <a class="btn btn-sm btn-outline-primary pill" href="{% url 'rolesys:contractor_projects' %}">All projects</a>
+          </div>
+          <div class="table-responsive">
+            <table class="table align-middle">
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Created</th>
+                  <th class="text-end">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for p in available_projects %}
+                  <tr>
+                    <td class="fw-semibold">{{ p.title }}</td>
+                    <td class="text-muted small">{{ p.created_at|date:"Y-m-d H:i" }}</td>
+                    <td class="text-end">
+                      <a class="btn btn-sm btn-success pill" href="{% url 'rolesys:contractor_project_bid' p.id %}">
+                        <i class="bi bi-cash-coin me-1"></i> Bid
+                      </a>
+                    </td>
+                  </tr>
+                {% empty %}
+                  <tr><td colspan="3" class="text-muted">No accepted projects are currently available.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-xl-5">
+      <div class="card card-soft">
+        <div class="card-body">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <h5 class="mb-0">My Recent Bids</h5>
+            <a class="btn btn-sm btn-outline-primary pill" href="{% url 'rolesys:contractor_bids' %}">View all</a>
+          </div>
+          <div class="table-responsive">
+            <table class="table align-middle">
+              <thead>
+                <tr>
+                  <th>Project</th>
+                  <th class="text-end">Amount</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for b in my_bids %}
+                  <tr>
+                    <td class="fw-semibold">{{ b.project.title }}</td>
+                    <td class="text-end">${{ b.amount }}</td>
+                    <td>
+                      {% if b.status == "PENDING" %}
+                        <span class="badge bg-warning text-dark">Pending</span>
+                      {% elif b.status == "ACCEPTED" %}
+                        <span class="badge bg-success">Accepted</span>
+                      {% else %}
+                        <span class="badge bg-danger">Rejected</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% empty %}
+                  <tr><td colspan="3" class="text-muted">No bids yet.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
