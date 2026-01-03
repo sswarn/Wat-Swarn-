@@ -1,0 +1,146 @@
+{% extends 'supply_chain/base.html' %}
+
+{% block title %}{{ contractor.name }} · Contractor · SCM{% endblock %}
+
+{% block page_heading %}{{ contractor.name }}{% endblock %}
+{% block page_subheading %}Contractor profile, capabilities, bids and reviews.{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn-outline-secondary btn-sm" href="{% url 'supply_chain:contractor_list' %}">&larr; Back to contractors</a>
+{% endblock %}
+
+{% block content %}
+  <div class="row g-3">
+    <section class="col-12 col-lg-4" aria-label="Contractor summary">
+      <div class="card">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start gap-2">
+            <div>
+              <h2 class="h6 text-secondary mb-1">Average rating</h2>
+              <div class="display-6 mb-0">
+                {{ contractor.avg_rating|default_if_none:0|floatformat:1 }}<span class="fs-6 text-secondary">/5</span>
+              </div>
+            </div>
+            <div class="text-end">
+              <h2 class="h6 text-secondary mb-1">Active</h2>
+              {% if contractor.is_active %}
+                <span class="badge text-bg-success">Yes</span>
+              {% else %}
+                <span class="badge text-bg-secondary">No</span>
+              {% endif %}
+            </div>
+          </div>
+
+          <hr>
+
+          <dl class="row mb-0">
+            <dt class="col-4 text-secondary">Location</dt>
+            <dd class="col-8 mb-2">{{ contractor.location|default:"—" }}</dd>
+
+            <dt class="col-4 text-secondary">Email</dt>
+            <dd class="col-8 mb-2">
+              {% if contractor.email %}<a href="mailto:{{ contractor.email }}">{{ contractor.email }}</a>{% else %}<span class="text-secondary">—</span>{% endif %}
+            </dd>
+
+            <dt class="col-4 text-secondary">Phone</dt>
+            <dd class="col-8 mb-2">{{ contractor.phone|default:"—" }}</dd>
+
+            <dt class="col-4 text-secondary">Website</dt>
+            <dd class="col-8 mb-0">
+              {% if contractor.website %}<a href="{{ contractor.website }}" target="_blank" rel="noopener">{{ contractor.website }}</a>{% else %}<span class="text-secondary">—</span>{% endif %}
+            </dd>
+          </dl>
+        </div>
+      </div>
+
+      <div class="card mt-3">
+        <div class="card-header bg-white">
+          <h2 class="h6 mb-0">Service types</h2>
+        </div>
+        <div class="card-body">
+          <div class="d-flex flex-wrap gap-1">
+            {% for st in contractor.service_types.all %}
+              <span class="badge rounded-pill text-bg-secondary">{{ st.name }}</span>
+            {% empty %}
+              <span class="text-secondary">No service types listed.</span>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="col-12 col-lg-8" aria-label="Bids and reviews">
+      <div class="card">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+          <h2 class="h6 mb-0">Bid history</h2>
+          <span class="badge text-bg-light">{{ contractor.bids.all|length }}</span>
+        </div>
+        <div class="card-body">
+          {% if contractor.bids.all %}
+            <div class="table-responsive">
+              <table class="table table-sm align-middle">
+                <thead>
+                  <tr>
+                    <th scope="col">Project</th>
+                    <th scope="col">Role</th>
+                    <th scope="col" class="text-end">Amount</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Submitted</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for bid in contractor.bids.all %}
+                    <tr>
+                      <td>
+                        <a href="{% url 'supply_chain:project_detail' bid.project.slug %}">{{ bid.project.title }}</a>
+                        <div class="small text-secondary">{{ bid.project.council.name }} · {{ bid.project.location }}</div>
+                      </td>
+                      <td>{{ bid.service_type.name }}</td>
+                      <td class="text-end">£{{ bid.amount_gbp|floatformat:0 }}</td>
+                      <td>{% include 'supply_chain/partials/status_badge.html' with status=bid.status label=bid.get_status_display %}</td>
+                      <td class="text-secondary">{{ bid.submitted_at|date:"j M Y" }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <p class="text-secondary mb-0">No bids recorded yet.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="card mt-3">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+          <h2 class="h6 mb-0">Reviews</h2>
+          <a class="small" href="/admin/supply_chain/contractorreview/?contractor__id__exact={{ contractor.id }}" target="_blank" rel="noopener">Manage in admin</a>
+        </div>
+        <div class="card-body">
+          {% if contractor.reviews.all %}
+            <div class="list-group list-group-flush">
+              {% for review in contractor.reviews.all %}
+                <div class="list-group-item">
+                  <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                      <div class="fw-semibold">{{ review.rating }}/5</div>
+                      <div class="small text-secondary">
+                        {% if review.project %}{{ review.project.title }}{% else %}General review{% endif %}
+                        {% if review.reviewer_name %} · {{ review.reviewer_name }}{% endif %}
+                      </div>
+                    </div>
+                    <div class="small text-secondary">{{ review.created_at|date:"j M Y" }}</div>
+                  </div>
+                  {% if review.comment %}
+                    <p class="mb-0 mt-2">{{ review.comment }}</p>
+                  {% endif %}
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="text-secondary mb-0">No reviews yet.</p>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+  </div>
+{% endblock %}
