@@ -1,0 +1,44 @@
+{% extends "rolesys/contractor/base.html" %}
+{% block title %}Place Bid{% endblock %}
+{% block content %}
+  <div class="d-flex flex-wrap align-items-center justify-content-between mb-4">
+    <div>
+      <h2 class="mb-1">Place a Bid</h2>
+      <div class="text-muted">Project: <span class="fw-semibold">{{ project.title }}</span></div>
+    </div>
+    <a class="btn btn-outline-secondary pill" href="{% url 'rolesys:contractor_projects' %}">
+      <i class="bi bi-arrow-left me-2"></i> Back
+    </a>
+  </div>
+
+  <div class="card card-soft">
+    <div class="card-body">
+      <div class="mb-3">
+        <div class="fw-semibold">Description</div>
+        <div class="text-muted">{{ project.description|default:"—" }}</div>
+      </div>
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label">{{ form.amount.label }}</label>
+          {{ form.amount }}
+          {% for e in form.amount.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+          <div class="form-text">Enter your bid amount (USD).</div>
+        </div>
+
+        <button class="btn btn-success pill" type="submit">
+          <i class="bi bi-send-check me-2"></i> Submit Bid
+        </button>
+
+        {% if existing %}
+          <span class="ms-2 text-muted small">This will update your existing bid and set status back to Pending.</span>
+        {% endif %}
+      </form>
+    </div>
+  </div>
+{% endblock %}
