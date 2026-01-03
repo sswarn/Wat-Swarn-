@@ -1,0 +1,92 @@
+{% extends "rolesys/admin_panel/base.html" %}
+{% block title %}Admin Panel · Users{% endblock %}
+{% block content %}
+  <div class="d-flex flex-wrap align-items-center justify-content-between mb-4">
+    <div>
+      <h2 class="mb-1">Users</h2>
+      <div class="text-soft">Manage all accounts and roles (Council / Contractor) used across the portals.</div>
+    </div>
+    <a class="btn btn-light pill" href="{% url 'rolesys:admin_panel_user_new' %}">
+      <i class="bi bi-person-plus me-2"></i> New User
+    </a>
+  </div>
+
+  <div class="panel p-3 mb-3">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-12 col-lg-9">
+        <label class="form-label text-soft small mb-1">Search</label>
+        <input type="text" name="q" value="{{ filters.q }}" class="form-control" placeholder="Username, email, first/last name">
+      </div>
+      <div class="col-12 col-lg-3 d-grid">
+        <button class="btn btn-outline-light pill" type="submit">
+          <i class="bi bi-search me-2"></i> Filter
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div class="panel p-3">
+    <div class="table-responsive">
+      <table class="table table-dark table-striped align-middle mb-0">
+        <thead>
+          <tr>
+            <th style="width: 90px;">ID</th>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Staff</th>
+            <th>Superuser</th>
+            <th>Active</th>
+            <th class="text-end" style="width: 220px;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+            <tr>
+              <td class="text-soft">#{{ u.id }}</td>
+              <td class="fw-semibold">
+                {{ u.username }}
+                {% if request.user.id == u.id %}
+                  <span class="badge bg-info text-dark ms-2">You</span>
+                {% endif %}
+              </td>
+              <td class="text-soft">{{ u.email|default:"—" }}</td>
+              <td>
+                {% if u.user_role %}
+                  {% if u.user_role.role == "COUNCIL" %}
+                    <span class="badge bg-primary">Council</span>
+                  {% elif u.user_role.role == "CONTRACTOR" %}
+                    <span class="badge bg-secondary">Contractor</span>
+                  {% else %}
+                    <span class="badge bg-light text-dark">{{ u.user_role.role }}</span>
+                  {% endif %}
+                {% else %}
+                  <span class="text-soft small">—</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if u.is_staff %}<span class="badge bg-success">Yes</span>{% else %}<span class="badge bg-dark">No</span>{% endif %}
+              </td>
+              <td>
+                {% if u.is_superuser %}<span class="badge bg-success">Yes</span>{% else %}<span class="badge bg-dark">No</span>{% endif %}
+              </td>
+              <td>
+                {% if u.is_active %}<span class="badge bg-success">Yes</span>{% else %}<span class="badge bg-danger">No</span>{% endif %}
+              </td>
+              <td class="text-end">
+                <a class="btn btn-sm btn-outline-light pill" href="{% url 'rolesys:admin_panel_user_edit' u.id %}">
+                  <i class="bi bi-pencil-square me-1"></i>Edit
+                </a>
+                <a class="btn btn-sm btn-outline-danger pill" href="{% url 'rolesys:admin_panel_user_delete' u.id %}">
+                  <i class="bi bi-trash me-1"></i>Delete
+                </a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="8" class="text-soft">No users found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}
