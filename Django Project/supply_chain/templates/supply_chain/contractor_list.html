@@ -1,0 +1,94 @@
+{% extends 'supply_chain/base.html' %}
+
+{% block title %}Contractors · SCM{% endblock %}
+{% block page_heading %}Contractors{% endblock %}
+{% block page_subheading %}Browse contractors, their specialties and average ratings.{% endblock %}
+
+{% block content %}
+  <section aria-label="Contractor search and filters" class="card mb-3">
+    <div class="card-body">
+      <form method="get" class="row g-2 align-items-end">
+        <div class="col-12 col-lg-6">
+          <label class="form-label" for="id_q">Search contractors</label>
+          <input id="id_q" type="search" name="q" value="{{ filters.q }}" class="form-control" placeholder="e.g. Surfacing Ltd, Leeds">
+        </div>
+
+        <div class="col-12 col-lg-4">
+          <label class="form-label" for="id_service">Service type</label>
+          <select id="id_service" name="service" class="form-select">
+            <option value="">Any</option>
+            {% for s in services %}
+              <option value="{{ s.slug }}" {% if filters.service == s.slug %}selected{% endif %}>{{ s.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-12 col-lg-2 d-flex gap-2">
+          <button type="submit" class="btn btn-primary w-100">Filter</button>
+          <a class="btn btn-outline-secondary w-100" href="{% url 'supply_chain:contractor_list' %}">Reset</a>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section aria-label="Contractor results">
+    {% if contractors %}
+      <div class="row g-3">
+        {% for contractor in contractors %}
+          <article class="col-12 col-md-6 col-lg-4">
+            <div class="card h-100">
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                  <div>
+                    <h2 class="h6 mb-1">
+                      <a href="{% url 'supply_chain:contractor_detail' contractor.pk %}">{{ contractor.name }}</a>
+                    </h2>
+                    <p class="text-secondary mb-2">{{ contractor.location|default:"Location not provided" }}</p>
+                  </div>
+                  <span class="badge text-bg-light">{{ contractor.avg_rating|default_if_none:0|floatformat:1 }}/5</span>
+                </div>
+
+                <div class="d-flex flex-wrap gap-1">
+                  {% for st in contractor.service_types.all|slice:':5' %}
+                    <span class="badge rounded-pill text-bg-secondary">{{ st.name }}</span>
+                  {% empty %}
+                    <span class="text-secondary">No services listed</span>
+                  {% endfor %}
+                </div>
+              </div>
+              <div class="card-footer bg-white">
+                <a class="btn btn-sm btn-outline-primary" href="{% url 'supply_chain:contractor_detail' contractor.pk %}">View profile</a>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+
+      {% if is_paginated %}
+        <nav class="mt-4" aria-label="Contractor pagination">
+          <ul class="pagination">
+            {% if page_obj.has_previous %}
+              <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ filters.q }}&service={{ filters.service }}">Previous</a>
+              </li>
+            {% else %}
+              <li class="page-item disabled"><span class="page-link">Previous</span></li>
+            {% endif %}
+
+            <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+
+            {% if page_obj.has_next %}
+              <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ filters.q }}&service={{ filters.service }}">Next</a>
+              </li>
+            {% else %}
+              <li class="page-item disabled"><span class="page-link">Next</span></li>
+            {% endif %}
+          </ul>
+        </nav>
+      {% endif %}
+    {% else %}
+      <div class="alert alert-info" role="alert">No contractors match your filters.</div>
+    {% endif %}
+  </section>
+{% endblock %}
