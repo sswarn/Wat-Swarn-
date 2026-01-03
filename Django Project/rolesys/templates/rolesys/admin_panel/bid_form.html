@@ -1,0 +1,61 @@
+{% extends "rolesys/admin_panel/base.html" %}
+{% block title %}Admin Panel · {% if mode == "edit" %}Edit Bid{% else %}New Bid{% endif %}{% endblock %}
+{% block content %}
+  <div class="d-flex flex-wrap align-items-center justify-content-between mb-4">
+    <div>
+      <h2 class="mb-1">{% if mode == "edit" %}Edit Bid{% else %}New Bid{% endif %}</h2>
+      <div class="text-soft">
+        Create/update bids (including status). If a bid is set to <span class="fw-semibold">Accepted</span>,
+        all other bids for the same project will be auto-rejected.
+      </div>
+    </div>
+    <a class="btn btn-outline-light pill" href="{% url 'rolesys:admin_panel_bids' %}">
+      <i class="bi bi-arrow-left me-2"></i> Back to Bids
+    </a>
+  </div>
+
+  <div class="panel p-4">
+    {% if form.non_field_errors %}
+      <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="row g-3">
+        <div class="col-12 col-lg-6">
+          <label class="form-label text-soft">Project</label>
+          {{ form.project }}
+          {% for e in form.project.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+        </div>
+
+        <div class="col-12 col-lg-6">
+          <label class="form-label text-soft">Contractor</label>
+          {{ form.contractor }}
+          {% for e in form.contractor.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label class="form-label text-soft">Amount</label>
+          {{ form.amount }}
+          {% for e in form.amount.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label class="form-label text-soft">Status</label>
+          {{ form.status }}
+          {% for e in form.status.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+          <div class="text-soft small mt-1">Acceptance is allowed only for <span class="fw-semibold">Accepted</span> projects.</div>
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2 mt-4">
+        <button class="btn btn-light pill" type="submit">
+          <i class="bi bi-save me-2"></i> Save
+        </button>
+        <a class="btn btn-outline-light pill" href="{% url 'rolesys:admin_panel_bids' %}">
+          Cancel
+        </a>
+      </div>
+    </form>
+  </div>
+{% endblock %}
