@@ -1,0 +1,9 @@
+# Changelog
+
+## Added
+- Council: per-project bid management page (`/council/projects/<id>/bids/`) to list bids for a single project and decision bids (accept/reject) in context.
+- Council: new template `rolesys/council/project_bids.html` to support per-project bid listing and winner visibility.
+
+## Notes
+- No existing models, URLs, templates, or working logic were removed or refactored.
+- No migrations are required for these changes.
