@@ -1,0 +1,64 @@
+{% extends "rolesys/contractor/base.html" %}
+{% load rolesys_extras %}
+{% block title %}Projects{% endblock %}
+{% block content %}
+  <div class="d-flex flex-wrap align-items-center justify-content-between mb-4">
+    <div>
+      <h2 class="mb-1">Available Projects</h2>
+      <div class="text-muted">Projects marked <span class="fw-semibold">ACCEPTED</span> are open for bidding.</div>
+    </div>
+    <a class="btn btn-outline-secondary pill" href="{% url 'rolesys:contractor_dashboard' %}">
+      <i class="bi bi-arrow-left me-2"></i> Back
+    </a>
+  </div>
+
+  <div class="card card-soft">
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Created</th>
+              <th>My Bid</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in projects %}
+              {% with b=my_bid_map|get_item:p.id %}
+              <tr>
+                <td class="fw-semibold">{{ p.title }}</td>
+                <td class="text-muted small">{{ p.created_at|date:"Y-m-d H:i" }}</td>
+                <td>
+                  {% if b %}
+                    <span class="fw-semibold">${{ b.amount }}</span>
+                    <span class="ms-2 small">
+                      {% if b.status == "PENDING" %}
+                        <span class="badge bg-warning text-dark">Pending</span>
+                      {% elif b.status == "ACCEPTED" %}
+                        <span class="badge bg-success">Accepted</span>
+                      {% else %}
+                        <span class="badge bg-danger">Rejected</span>
+                      {% endif %}
+                    </span>
+                  {% else %}
+                    <span class="text-muted">No bid</span>
+                  {% endif %}
+                </td>
+                <td class="text-end">
+                  <a class="btn btn-sm btn-success pill" href="{% url 'rolesys:contractor_project_bid' p.id %}">
+                    <i class="bi bi-cash-coin me-1"></i> {% if b %}Update Bid{% else %}Bid{% endif %}
+                  </a>
+                </td>
+              </tr>
+              {% endwith %}
+            {% empty %}
+              <tr><td colspan="4" class="text-muted">No accepted projects are currently available.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+{% endblock %}
