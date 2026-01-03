@@ -1,0 +1,63 @@
+{% extends "rolesys/council/base.html" %}
+{% block title %}Projects{% endblock %}
+{% block content %}
+  <div class="d-flex flex-wrap align-items-center justify-content-between mb-4">
+    <div>
+      <h2 class="mb-1">Projects</h2>
+      <div class="text-muted">Accept or reject projects, and track their status.</div>
+    </div>
+    <a class="btn btn-primary pill" href="{% url 'rolesys:council_project_new' %}">
+      <i class="bi bi-plus-circle me-2"></i> New Project
+    </a>
+  </div>
+
+  <div class="card card-soft">
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Status</th>
+              <th>Created By</th>
+              <th>Created</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in projects %}
+              <tr>
+                <td class="fw-semibold">{{ p.title }}</td>
+                <td>
+                  {% if p.status == "PENDING" %}
+                    <span class="badge bg-warning text-dark">Pending</span>
+                  {% elif p.status == "ACCEPTED" %}
+                    <span class="badge bg-success">Accepted</span>
+                  {% else %}
+                    <span class="badge bg-danger">Rejected</span>
+                  {% endif %}
+                </td>
+                <td>{{ p.created_by.username }}</td>
+                <td class="text-muted small">{{ p.created_at|date:"Y-m-d H:i" }}</td>
+                <td class="text-end">
+                  {% if p.status == "PENDING" %}
+                    <a class="btn btn-sm btn-success pill" href="{% url 'rolesys:council_project_accept' p.id %}">
+                      <i class="bi bi-check2 me-1"></i> Accept
+                    </a>
+                    <a class="btn btn-sm btn-outline-danger pill" href="{% url 'rolesys:council_project_reject' p.id %}">
+                      <i class="bi bi-x-lg me-1"></i> Reject
+                    </a>
+                  {% else %}
+                    <span class="text-muted small">—</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5" class="text-muted">No projects found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+{% endblock %}
