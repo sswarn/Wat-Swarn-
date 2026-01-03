@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin Panel Login</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+      body {
+        min-height: 100vh;
+        background: radial-gradient(1000px circle at 20% 20%, rgba(255,255,255,.12), transparent 50%),
+                    radial-gradient(1000px circle at 80% 20%, rgba(255,255,255,.10), transparent 50%),
+                    linear-gradient(135deg, #05070f 0%, #0b1020 50%, #05070f 100%);
+        color: #fff;
+      }
+      .panel {
+        background: rgba(255,255,255,.06);
+        border: 1px solid rgba(255,255,255,.12);
+        border-radius: 1.25rem;
+        box-shadow: 0 18px 60px rgba(0,0,0,.55);
+      }
+      .badgebox {
+        width: 56px; height: 56px;
+        display: grid; place-items: center;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #ff512f 0%, #dd2476 50%, #24c6dc 100%);
+        box-shadow: 0 14px 30px rgba(0,0,0,.25);
+      }
+      .form-control {
+        background: rgba(255,255,255,.08);
+        border: 1px solid rgba(255,255,255,.16);
+        color: #fff;
+      }
+      .form-control:focus { box-shadow: none; border-color: rgba(255,255,255,.40); }
+      .muted { color: rgba(255,255,255,.75); }
+      .btn-grad {
+        background: linear-gradient(135deg, #ff512f 0%, #dd2476 50%, #24c6dc 100%);
+        border: none;
+        border-radius: 999px;
+      }
+    </style>
+  </head>
+  <body class="d-flex align-items-center py-5">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-12 col-md-9 col-lg-5">
+          <div class="panel p-4 p-md-5">
+            <div class="d-flex align-items-center gap-3 mb-3">
+              <div class="badgebox"><i class="bi bi-shield-lock fs-4"></i></div>
+              <div>
+                <div class="h4 mb-0 fw-bold">Admin Panel</div>
+                <div class="muted">Separate UI — uses the same admin users as /admin/</div>
+              </div>
+            </div>
+
+            {% if form.non_field_errors %}
+              <div class="alert alert-danger">
+                {{ form.non_field_errors }}
+              </div>
+            {% endif %}
+
+            <form method="post" class="mt-3">
+              {% csrf_token %}
+              <div class="mb-3">
+                <label class="form-label muted">{{ form.user_id.label }}</label>
+                <input type="text" name="{{ form.user_id.name }}" value="{{ form.user_id.value|default:'' }}" class="form-control form-control-lg" placeholder="Admin username" required>
+              </div>
+              <div class="mb-3">
+                <label class="form-label muted">{{ form.password.label }}</label>
+                <input type="password" name="{{ form.password.name }}" class="form-control form-control-lg" placeholder="Password" required>
+              </div>
+              <button class="btn btn-grad btn-lg w-100 fw-semibold text-white" type="submit">
+                <i class="bi bi-unlock me-2"></i> Login
+              </button>
+            </form>
+
+            <div class="mt-4 small muted d-flex justify-content-between">
+              <a class="link-light" href="{% url 'rolesys:council_login' %}">Council</a>
+              <a class="link-light" href="{% url 'rolesys:contractor_login' %}">Contractor</a>
+              <a class="link-light" href="/admin/" target="_blank" rel="noopener">Django Admin</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>
