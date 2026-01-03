@@ -1,0 +1,62 @@
+{% extends 'supply_chain/base.html' %}
+
+{% block title %}{{ council.name }} Council · SCM{% endblock %}
+
+{% block page_heading %}{{ council.name }} Council{% endblock %}
+{% block page_subheading %}Projects published by this local authority.{% endblock %}
+
+{% block page_actions %}
+  <a class="btn btn-outline-secondary btn-sm" href="{% url 'supply_chain:council_list' %}">&larr; Back to councils</a>
+{% endblock %}
+
+{% block content %}
+  <div class="row g-3">
+    <section class="col-12 col-lg-4" aria-label="Council contact details">
+      <div class="card">
+        <div class="card-header bg-white">
+          <h2 class="h6 mb-0">Contact</h2>
+        </div>
+        <div class="card-body">
+          <dl class="row mb-0">
+            <dt class="col-4 text-secondary">Name</dt>
+            <dd class="col-8 mb-2">{{ council.contact }}</dd>
+
+            <dt class="col-4 text-secondary">Email</dt>
+            <dd class="col-8 mb-2"><a href="mailto:{{ council.contact_email }}">{{ council.contact_email }}</a></dd>
+
+            <dt class="col-4 text-secondary">Slug</dt>
+            <dd class="col-8 mb-0"><span class="text-secondary">{{ council.slug }}</span></dd>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="col-12 col-lg-8" aria-label="Council projects">
+      <div class="card">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+          <h2 class="h6 mb-0">Projects</h2>
+          <a class="small" href="{% url 'supply_chain:project_list' %}?council={{ council.slug }}">Filter projects</a>
+        </div>
+        <div class="card-body">
+          {% if council.projects.all %}
+            <div class="list-group list-group-flush">
+              {% for project in council.projects.all %}
+                <a class="list-group-item list-group-item-action" href="{% url 'supply_chain:project_detail' project.slug %}">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                      <div class="fw-semibold">{{ project.title }}</div>
+                      <div class="small text-secondary">{{ project.location }} · £{{ project.budget_gbp|floatformat:0 }}</div>
+                    </div>
+                    {% include 'supply_chain/partials/status_badge.html' with status=project.status label=project.get_status_display %}
+                  </div>
+                </a>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="text-secondary mb-0">No projects published by this council yet.</p>
+          {% endif %}
+        </div>
+      </div>
+    </section>
+  </div>
+{% endblock %}
