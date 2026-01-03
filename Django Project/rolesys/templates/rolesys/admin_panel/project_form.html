@@ -1,0 +1,58 @@
+{% extends "rolesys/admin_panel/base.html" %}
+{% block title %}Admin Panel · {% if mode == "edit" %}Edit Project{% else %}New Project{% endif %}{% endblock %}
+{% block content %}
+  <div class="d-flex flex-wrap align-items-center justify-content-between mb-4">
+    <div>
+      <h2 class="mb-1">{% if mode == "edit" %}Edit Project{% else %}New Project{% endif %}</h2>
+      <div class="text-soft">Create/update projects (including status) and keep all dashboards synchronized.</div>
+    </div>
+    <a class="btn btn-outline-light pill" href="{% url 'rolesys:admin_panel_projects' %}">
+      <i class="bi bi-arrow-left me-2"></i> Back to Projects
+    </a>
+  </div>
+
+  <div class="panel p-4">
+    {% if form.non_field_errors %}
+      <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="row g-3">
+        <div class="col-12">
+          <label class="form-label text-soft">Title</label>
+          {{ form.title }}
+          {% for e in form.title.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+        </div>
+
+        <div class="col-12">
+          <label class="form-label text-soft">Description</label>
+          {{ form.description }}
+          {% for e in form.description.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label class="form-label text-soft">Created by (Council user)</label>
+          {{ form.created_by }}
+          {% for e in form.created_by.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+          <div class="text-soft small mt-1">Only Council users are eligible as project owners (enforced by model validation).</div>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label class="form-label text-soft">Status</label>
+          {{ form.status }}
+          {% for e in form.status.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2 mt-4">
+        <button class="btn btn-light pill" type="submit">
+          <i class="bi bi-save me-2"></i> Save
+        </button>
+        <a class="btn btn-outline-light pill" href="{% url 'rolesys:admin_panel_projects' %}">
+          Cancel
+        </a>
+      </div>
+    </form>
+  </div>
+{% endblock %}
