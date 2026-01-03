@@ -1,0 +1,65 @@
+{% extends "rolesys/council/base.html" %}
+{% block title %}Bids{% endblock %}
+{% block content %}
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+      <h2 class="mb-1">Bidding History</h2>
+      <div class="text-muted">See which contractors bid on which projects, plus bid amount and date.</div>
+    </div>
+    <a class="btn btn-outline-secondary pill" href="{% url 'rolesys:council_dashboard' %}">
+      <i class="bi bi-arrow-left me-2"></i> Back
+    </a>
+  </div>
+
+  <div class="card card-soft">
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr>
+              <th>Project</th>
+              <th>Contractor</th>
+              <th class="text-end">Amount</th>
+              <th>Status</th>
+              <th>Date</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in bids %}
+              <tr>
+                <td class="fw-semibold">{{ b.project.title }}</td>
+                <td>{{ b.contractor.username }}</td>
+                <td class="text-end">${{ b.amount }}</td>
+                <td>
+                  {% if b.status == "PENDING" %}
+                    <span class="badge bg-warning text-dark">Pending</span>
+                  {% elif b.status == "ACCEPTED" %}
+                    <span class="badge bg-success">Accepted</span>
+                  {% else %}
+                    <span class="badge bg-danger">Rejected</span>
+                  {% endif %}
+                </td>
+                <td class="text-muted small">{{ b.created_at|date:"Y-m-d H:i" }}</td>
+                <td class="text-end">
+                  {% if b.status == "PENDING" %}
+                    <a class="btn btn-sm btn-success pill" href="{% url 'rolesys:council_bid_accept' b.id %}">
+                      <i class="bi bi-check2-circle me-1"></i>Accept
+                    </a>
+                    <a class="btn btn-sm btn-outline-danger pill" href="{% url 'rolesys:council_bid_reject' b.id %}">
+                      <i class="bi bi-x-circle me-1"></i>Reject
+                    </a>
+                  {% else %}
+                    <span class="text-muted small">—</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="6" class="text-muted">No bids yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+{% endblock %}
