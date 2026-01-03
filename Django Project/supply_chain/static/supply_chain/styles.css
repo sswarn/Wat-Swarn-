@@ -1,0 +1,31 @@
+/*
+  Minimal custom styling on top of Bootstrap.
+  Keep overrides small to maintain a clean, professional UI.
+*/
+
+/* Improve line length for readability in paragraphs */
+main p {
+  max-width: 75ch;
+}
+
+/* Tighten badge typography slightly */
+.badge {
+  letter-spacing: 0.01em;
+}
+
+/* Make tables feel more "app-like" */
+.table > :not(caption) > * > * {
+  vertical-align: middle;
+}
+
+/* Skip-to-content link visibility */
+.visually-hidden-focusable:active,
+.visually-hidden-focusable:focus {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+}
