@@ -1,0 +1,30 @@
+{% extends "rolesys/admin_panel/base.html" %}
+{% block title %}Admin Panel · Delete User{% endblock %}
+{% block content %}
+  <div class="d-flex flex-wrap align-items-center justify-content-between mb-4">
+    <div>
+      <h2 class="mb-1">Delete User</h2>
+      <div class="text-soft">Deleting a user may also delete their projects/bids (cascade delete) depending on role.</div>
+    </div>
+    <a class="btn btn-outline-light pill" href="{% url 'rolesys:admin_panel_users' %}">
+      <i class="bi bi-arrow-left me-2"></i> Back to Users
+    </a>
+  </div>
+
+  <div class="panel p-4">
+    <p class="mb-2">
+      Are you sure you want to delete user <span class="fw-semibold">{{ user_obj.username }}</span> (ID #{{ user_obj.id }})?
+    </p>
+    <p class="text-soft small mb-4">
+      This action cannot be undone. If this user owns projects/bids, related records may be deleted due to database cascades.
+    </p>
+
+    <form method="post" class="d-flex flex-wrap gap-2">
+      {% csrf_token %}
+      <button class="btn btn-danger pill" type="submit">
+        <i class="bi bi-trash me-2"></i> Yes, delete
+      </button>
+      <a class="btn btn-outline-light pill" href="{% url 'rolesys:admin_panel_users' %}">Cancel</a>
+    </form>
+  </div>
+{% endblock %}
