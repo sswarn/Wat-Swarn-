@@ -1,0 +1,50 @@
+{% extends "rolesys/contractor/base.html" %}
+{% block title %}My Bids{% endblock %}
+{% block content %}
+  <div class="d-flex flex-wrap align-items-center justify-content-between mb-4">
+    <div>
+      <h2 class="mb-1">My Bid History</h2>
+      <div class="text-muted">Track your bids and their statuses.</div>
+    </div>
+    <a class="btn btn-outline-secondary pill" href="{% url 'rolesys:contractor_dashboard' %}">
+      <i class="bi bi-arrow-left me-2"></i> Back
+    </a>
+  </div>
+
+  <div class="card card-soft">
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr>
+              <th>Project</th>
+              <th class="text-end">Amount</th>
+              <th>Status</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in bids %}
+              <tr>
+                <td class="fw-semibold">{{ b.project.title }}</td>
+                <td class="text-end">${{ b.amount }}</td>
+                <td>
+                  {% if b.status == "PENDING" %}
+                    <span class="badge bg-warning text-dark">Pending</span>
+                  {% elif b.status == "ACCEPTED" %}
+                    <span class="badge bg-success">Accepted</span>
+                  {% else %}
+                    <span class="badge bg-danger">Rejected</span>
+                  {% endif %}
+                </td>
+                <td class="text-muted small">{{ b.created_at|date:"Y-m-d H:i" }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4" class="text-muted">No bids yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+{% endblock %}
